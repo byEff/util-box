@@ -1,0 +1,11 @@
+services:
+  lookup-api:
+    build: ./server
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-*}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-15000}
+      CACHE_TTL_MINUTES: ${CACHE_TTL_MINUTES:-1440}
+    restart: unless-stopped

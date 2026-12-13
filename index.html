@@ -167,50 +167,48 @@
             <div>
               <div class="eyebrow"><span></span> QUOTATION ASSISTANT</div>
               <h1>报价型号尺寸查询</h1>
-              <p>上传报价单和产品资料，自动匹配尺寸与照片，一键完善表格。</p>
+              <p>只上传 OE 号表格，在线查询尺寸、照片和滤清器类型，一键完善报价单。</p>
             </div>
             <div class="format-note"><span>XLSX</span><span>PHOTO</span><span>LOCAL</span><small>本地处理</small></div>
           </div>
 
           <div class="quotation-flow" aria-label="处理步骤">
-            <div class="flow-step active"><span>1</span><div><strong>上传报价单</strong><small>读取 PART NO</small></div></div>
+            <div class="flow-step active"><span>1</span><div><strong>上传 OE 号表格</strong><small>读取 OE / PART NO</small></div></div>
             <i></i>
-            <div class="flow-step"><span>2</span><div><strong>匹配产品资料</strong><small>查询 SIZE 与 PHOTO</small></div></div>
+            <div class="flow-step"><span>2</span><div><strong>在线查询产品</strong><small>秦铸官网 → Spareto</small></div></div>
             <i></i>
             <div class="flow-step"><span>3</span><div><strong>导出完整表格</strong><small>保留原报价内容</small></div></div>
           </div>
 
           <div class="quotation-upload-grid">
             <section class="quotation-upload-card" id="quoteDropZone">
-              <div class="upload-card-heading"><span class="upload-step">01</span><div><h2>报价单模板</h2><p>包含 PART NO、SIZE、PHOTO 等列</p></div><span class="file-state" id="quoteFileState">待上传</span></div>
+              <div class="upload-card-heading"><span class="upload-step">01</span><div><h2>OE 号表格</h2><p>支持 OE、OE NO 或 PART NO 列</p></div><span class="file-state" id="quoteFileState">待上传</span></div>
               <input type="file" id="quoteFileInput" accept=".xlsx" hidden>
-              <div class="quotation-drop-content" id="quoteUploadEmpty"><span class="excel-file-icon">X</span><strong>点击选择或拖入报价单</strong><p>仅支持 Excel .xlsx 文件，最大 20MB</p><button type="button" class="upload-select-button">选择报价单</button></div>
+              <div class="quotation-drop-content" id="quoteUploadEmpty"><span class="excel-file-icon">X</span><strong>点击选择或拖入 OE 号表格</strong><p>只需包含 OE 号，使用内置报价单模板</p><button type="button" class="upload-select-button">选择 OE 表格</button></div>
               <div class="quotation-file-details" id="quoteFileDetails" hidden><span class="excel-file-icon">X</span><div><strong id="quoteFileName"></strong><p id="quoteFileMeta"></p></div><button type="button" class="file-remove" id="quoteRemove" aria-label="移除报价单"><svg><use href="#i-close"/></svg></button></div>
             </section>
 
-            <section class="quotation-upload-card" id="productDropZone">
-              <div class="upload-card-heading"><span class="upload-step">02</span><div><h2>产品资料表</h2><p>用于查询尺寸和产品照片</p></div><span class="file-state" id="productFileState">待上传</span></div>
-              <input type="file" id="productFileInput" accept=".xlsx" hidden>
-              <div class="quotation-drop-content" id="productUploadEmpty"><span class="excel-file-icon database-icon"><svg><use href="#i-grid"/></svg></span><strong>点击选择或拖入产品资料表</strong><p>需包含 PART NO、SIZE、PHOTO，照片可嵌入单元格</p><button type="button" class="upload-select-button">选择资料表</button></div>
-              <div class="quotation-file-details" id="productFileDetails" hidden><span class="excel-file-icon database-icon"><svg><use href="#i-grid"/></svg></span><div><strong id="productFileName"></strong><p id="productFileMeta"></p></div><button type="button" class="file-remove" id="productRemove" aria-label="移除产品资料表"><svg><use href="#i-close"/></svg></button></div>
-              <button class="template-download" id="downloadProductTemplate"><svg><use href="#i-download"/></svg>下载产品资料模板</button>
+            <section class="quotation-upload-card online-source-card">
+              <div class="upload-card-heading"><span class="upload-step">02</span><div><h2>在线查询服务</h2><p>按顺序查询，找到即停止</p></div><span class="file-state" id="apiConnectionState">未连接</span></div>
+              <div class="source-order-list"><div><span>1</span><strong>秦铸官网</strong><small>qinzhuautoparts.com</small></div><i>→</i><div><span>2</span><strong>Spareto</strong><small>spareto.com</small></div></div>
+              <div class="api-config-row"><input type="url" id="apiBaseInput" value="http://localhost:3000" aria-label="查询服务地址" placeholder="http://localhost:3000"><button id="testApiButton">测试连接</button></div>
             </section>
           </div>
 
           <section class="quotation-table-panel panel">
             <div class="quotation-table-header"><div><svg><use href="#i-file"/></svg><h2>报价单预览</h2><span class="quotation-status" id="quotationStatus">等待上传文件</span></div><span id="quotationSheetName"></span></div>
-            <div class="quotation-placeholder" id="quotationPlaceholder"><span><svg><use href="#i-swap"/></svg></span><strong>让报价单自动补全</strong><p>上传报价单和产品资料表后，在这里检查匹配结果。</p></div>
+            <div class="quotation-placeholder" id="quotationPlaceholder"><span><svg><use href="#i-swap"/></svg></span><strong>让 OE 号自动补全报价单</strong><p>上传 OE 号表格后，按秦铸官网、Spareto 的顺序在线查询。</p></div>
             <div class="quotation-table-wrap" id="quotationTableWrap" hidden>
-              <table class="quotation-table"><thead><tr><th>PART NO</th><th>SIZE</th><th>PHOTO</th><th>MOQ</th><th>REQUIRED QTY</th><th>FOB PRICE (USD)</th><th>匹配状态</th></tr></thead><tbody id="quotationTableBody"></tbody></table>
+              <table class="quotation-table"><thead><tr><th>PART NO</th><th>FILTER TYPE</th><th>SIZE</th><th>PHOTO</th><th>MOQ</th><th>REQUIRED QTY</th><th>FOB PRICE (USD)</th><th>查询状态</th></tr></thead><tbody id="quotationTableBody"></tbody></table>
             </div>
             <div class="quotation-table-footer" id="quotationTableFooter" hidden><span id="quotationRowCount"></span><span>仅显示前 100 行，导出包含全部数据</span></div>
           </section>
 
           <div class="quotation-action-bar">
-            <div class="match-summary"><span class="match-summary-icon"><svg><use href="#i-check"/></svg></span><div><strong id="matchSummaryTitle">准备开始查询</strong><p id="matchSummaryText">两个文件上传完成后，即可自动匹配。</p></div></div>
+            <div class="match-summary"><span class="match-summary-icon"><svg><use href="#i-check"/></svg></span><div><strong id="matchSummaryTitle">准备开始查询</strong><p id="matchSummaryText">上传 OE 号表格并连接查询服务后，即可开始。</p></div></div>
             <div class="quotation-actions"><button class="process-quote-button" id="processQuoteButton" disabled><svg><use href="#i-swap"/></svg><span>查询并完善表格</span></button><button class="download-quote-button" id="downloadQuoteButton" disabled><svg><use href="#i-download"/></svg><span>下载完整报价单</span></button></div>
           </div>
-          <p class="quotation-privacy"><svg><use href="#i-lock"/></svg>文件仅在你的浏览器中读取和处理，不会上传到服务器。未匹配型号将保留原内容。</p>
+          <p class="quotation-privacy"><svg><use href="#i-lock"/></svg>OE 表格在浏览器中读取，仅 OE 号会发送到查询服务。未匹配型号的信息保持空白。</p>
         </section>
 
         <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
