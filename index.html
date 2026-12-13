@@ -25,25 +25,47 @@
       <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 7h14m-4-4 4 4-4 4M20 17H6m4 4-4-4 4-4"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     </defs>
   </svg>
 
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="util box首页">
-      <span class="brand-mark"><span></span><span></span></span>
-      <span class="brand-name">util box<span>IMAGE STUDIO</span></span>
-    </a>
-    <nav class="main-nav" aria-label="主导航">
-      <button class="nav-link active">图片处理</button>
-      <button class="nav-link" id="guideNav">使用指南</button>
-    </nav>
-    <div class="topbar-right">
-      <span class="privacy-badge"><svg><use href="#i-shield"/></svg>本地处理 · 隐私安全</span>
-      <button class="help-button" id="helpButton" aria-label="使用帮助"><svg><use href="#i-help"/></svg></button>
-    </div>
-  </header>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a class="brand" href="./" aria-label="util box首页">
+          <span class="brand-mark"><span></span><span></span></span>
+          <span class="brand-name">util box<span>IMAGE STUDIO</span></span>
+        </a>
+        <p>实用工具，一站搞定</p>
+      </div>
+      <nav class="side-nav" aria-label="功能导航">
+        <div class="nav-section-label">图片工具</div>
+        <button class="side-nav-item active" data-sidebar-target="workspace" aria-current="page"><svg><use href="#i-grid"/></svg><span>图片处理工作台</span><i></i></button>
+        <button class="side-nav-item" data-sidebar-target="watermark"><svg><use href="#i-drop"/></svg><span>图片水印</span></button>
+        <button class="side-nav-item" data-sidebar-target="compression"><svg><use href="#i-compress"/></svg><span>图片压缩</span></button>
+        <button class="side-nav-item" data-sidebar-target="convert"><svg><use href="#i-swap"/></svg><span>格式转换</span></button>
+        <div class="nav-section-label support-label">支持与帮助</div>
+        <button class="side-nav-item" id="guideNav"><svg><use href="#i-help"/></svg><span>使用指南</span><svg class="nav-arrow"><use href="#i-arrow"/></svg></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-privacy"><span><svg><use href="#i-shield"/></svg></span><strong>隐私优先</strong><p>所有图片均在浏览器本地处理，安全且私密。</p></div>
+        <div class="sidebar-version"><span>UTIL BOX</span><span>v1.0</span></div>
+      </div>
+    </aside>
+    <button class="sidebar-overlay" id="sidebarOverlay" aria-label="关闭功能栏"></button>
 
-  <main class="app-shell">
+    <div class="main-content">
+      <header class="content-topbar">
+        <div class="breadcrumb"><button class="menu-button" id="menuButton" aria-label="打开功能栏" aria-expanded="false"><svg><use href="#i-menu"/></svg></button><span>图片工具</span><i>/</i><strong>水印与压缩</strong></div>
+        <div class="topbar-right">
+          <span class="privacy-badge"><svg><use href="#i-shield"/></svg>本地处理 · 隐私安全</span>
+          <button class="help-button" id="helpButton" aria-label="使用帮助"><svg><use href="#i-help"/></svg></button>
+        </div>
+      </header>
+
+      <main class="app-shell">
     <section class="intro">
       <div>
         <div class="eyebrow"><span></span> SIMPLE & POWERFUL</div>
@@ -53,7 +75,7 @@
       <div class="format-note"><span>JPG</span><span>PNG</span><span>WebP</span><small>支持格式</small></div>
     </section>
 
-    <div class="workspace">
+    <div class="workspace" id="workspace">
       <section class="preview-panel panel">
         <div class="panel-header">
           <div class="panel-title"><svg><use href="#i-image"/></svg><h2>图片预览</h2><span class="status-badge" id="watermarkStatus"><i></i>水印已开启</span></div>
@@ -90,7 +112,7 @@
       <aside class="settings-panel panel">
         <div class="settings-header"><div><span class="settings-icon"><svg><use href="#i-drop"/></svg></span><h2>编辑设置</h2></div><button id="resetButton"><svg><use href="#i-reset"/></svg>重置</button></div>
 
-        <section class="setting-section watermark-section">
+        <section class="setting-section watermark-section" id="watermarkSection">
           <div class="section-heading"><div><span class="step-number">1</span><h3>添加水印</h3></div><label class="switch"><input type="checkbox" id="watermarkEnabled" checked><span></span></label></div>
           <div id="watermarkControls">
             <label class="field-label" for="watermarkText">水印文字</label>
@@ -115,7 +137,7 @@
           </div>
         </section>
 
-        <section class="setting-section compression-section">
+        <section class="setting-section compression-section" id="compressionSection">
           <div class="section-heading"><div><span class="step-number">2</span><h3>压缩图片</h3></div><span class="subtle-tag">按需调整</span></div>
           <div class="field-label range-label quality-title"><label for="quality">图片质量</label><output id="qualityValue">80%</output></div>
           <input class="range-input" id="quality" type="range" min="10" max="100" value="80">
@@ -136,8 +158,10 @@
       </aside>
     </div>
 
-    <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
-  </main>
+        <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
+      </main>
+    </div>
+  </div>
 
   <dialog id="guideDialog">
     <button class="dialog-close" id="closeGuide" aria-label="关闭"><svg><use href="#i-close"/></svg></button>

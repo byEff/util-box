@@ -505,9 +505,50 @@ downloadButton.addEventListener('click', async () => {
   }
 });
 
+function setSidebarOpen(open) {
+  document.body.classList.toggle('sidebar-open', open);
+  $('#menuButton').setAttribute('aria-expanded', String(open));
+}
+
+$('#menuButton').addEventListener('click', () => setSidebarOpen(!document.body.classList.contains('sidebar-open')));
+$('#sidebarOverlay').addEventListener('click', () => setSidebarOpen(false));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setSidebarOpen(false);
+});
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 1080) setSidebarOpen(false);
+});
+
+$$('[data-sidebar-target]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const target = button.dataset.sidebarTarget;
+    $$('[data-sidebar-target]').forEach((item) => {
+      item.classList.toggle('active', item === button);
+      if (item === button) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    setSidebarOpen(false);
+
+    if (target === 'workspace') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const section = target === 'watermark' ? $('#watermarkSection') : $('#compressionSection');
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    section.classList.remove('focus-highlight');
+    requestAnimationFrame(() => section.classList.add('focus-highlight'));
+    setTimeout(() => section.classList.remove('focus-highlight'), 1250);
+    if (target === 'convert') setTimeout(() => $('#outputFormat').focus(), 450);
+  });
+});
+
 const guideDialog = $('#guideDialog');
 ['#guideNav', '#helpButton', '#footerGuide'].forEach((selector) => {
-  $(selector).addEventListener('click', () => guideDialog.showModal());
+  $(selector).addEventListener('click', () => {
+    setSidebarOpen(false);
+    guideDialog.showModal();
+  });
 });
 $('#closeGuide').addEventListener('click', () => guideDialog.close());
 $('#startButton').addEventListener('click', () => guideDialog.close());
