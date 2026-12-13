@@ -6,6 +6,7 @@
   <meta name="description" content="免费、安全的在线图片水印与压缩工具，所有处理均在浏览器本地完成。">
   <title>util box · 图片水印与压缩工具</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="quotation.css">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
@@ -46,6 +47,7 @@
         <button class="side-nav-item" data-sidebar-target="watermark"><svg><use href="#i-drop"/></svg><span>图片水印</span></button>
         <button class="side-nav-item" data-sidebar-target="compression"><svg><use href="#i-compress"/></svg><span>图片压缩</span></button>
         <button class="side-nav-item" data-sidebar-target="convert"><svg><use href="#i-swap"/></svg><span>格式转换</span></button>
+        <button class="side-nav-item" id="quotationNav"><svg><use href="#i-file"/></svg><span>报价型号尺寸查询</span><span class="nav-new">NEW</span></button>
         <div class="nav-section-label support-label">支持与帮助</div>
         <button class="side-nav-item" id="guideNav"><svg><use href="#i-help"/></svg><span>使用指南</span><svg class="nav-arrow"><use href="#i-arrow"/></svg></button>
       </nav>
@@ -58,7 +60,7 @@
 
     <div class="main-content">
       <header class="content-topbar">
-        <div class="breadcrumb"><button class="menu-button" id="menuButton" aria-label="打开功能栏" aria-expanded="false"><svg><use href="#i-menu"/></svg></button><span>图片工具</span><i>/</i><strong>水印与压缩</strong></div>
+        <div class="breadcrumb"><button class="menu-button" id="menuButton" aria-label="打开功能栏" aria-expanded="false"><svg><use href="#i-menu"/></svg></button><span>图片工具</span><i>/</i><strong id="breadcrumbTitle">水印与压缩</strong></div>
         <div class="topbar-right">
           <span class="privacy-badge"><svg><use href="#i-shield"/></svg>本地处理 · 隐私安全</span>
           <button class="help-button" id="helpButton" aria-label="使用帮助"><svg><use href="#i-help"/></svg></button>
@@ -66,6 +68,7 @@
       </header>
 
       <main class="app-shell">
+        <div class="tool-page" id="imageToolPage">
     <section class="intro">
       <div>
         <div class="eyebrow"><span></span> SIMPLE & POWERFUL</div>
@@ -157,6 +160,58 @@
         <p class="download-note">免费使用 · 无需注册 · 原图不受影响</p>
       </aside>
     </div>
+        </div>
+
+        <section class="tool-page quotation-page" id="quotationToolPage" hidden>
+          <div class="intro">
+            <div>
+              <div class="eyebrow"><span></span> QUOTATION ASSISTANT</div>
+              <h1>报价型号尺寸查询</h1>
+              <p>上传报价单和产品资料，自动匹配尺寸与照片，一键完善表格。</p>
+            </div>
+            <div class="format-note"><span>XLSX</span><span>PHOTO</span><span>LOCAL</span><small>本地处理</small></div>
+          </div>
+
+          <div class="quotation-flow" aria-label="处理步骤">
+            <div class="flow-step active"><span>1</span><div><strong>上传报价单</strong><small>读取 PART NO</small></div></div>
+            <i></i>
+            <div class="flow-step"><span>2</span><div><strong>匹配产品资料</strong><small>查询 SIZE 与 PHOTO</small></div></div>
+            <i></i>
+            <div class="flow-step"><span>3</span><div><strong>导出完整表格</strong><small>保留原报价内容</small></div></div>
+          </div>
+
+          <div class="quotation-upload-grid">
+            <section class="quotation-upload-card" id="quoteDropZone">
+              <div class="upload-card-heading"><span class="upload-step">01</span><div><h2>报价单模板</h2><p>包含 PART NO、SIZE、PHOTO 等列</p></div><span class="file-state" id="quoteFileState">待上传</span></div>
+              <input type="file" id="quoteFileInput" accept=".xlsx" hidden>
+              <div class="quotation-drop-content" id="quoteUploadEmpty"><span class="excel-file-icon">X</span><strong>点击选择或拖入报价单</strong><p>仅支持 Excel .xlsx 文件，最大 20MB</p><button type="button" class="upload-select-button">选择报价单</button></div>
+              <div class="quotation-file-details" id="quoteFileDetails" hidden><span class="excel-file-icon">X</span><div><strong id="quoteFileName"></strong><p id="quoteFileMeta"></p></div><button type="button" class="file-remove" id="quoteRemove" aria-label="移除报价单"><svg><use href="#i-close"/></svg></button></div>
+            </section>
+
+            <section class="quotation-upload-card" id="productDropZone">
+              <div class="upload-card-heading"><span class="upload-step">02</span><div><h2>产品资料表</h2><p>用于查询尺寸和产品照片</p></div><span class="file-state" id="productFileState">待上传</span></div>
+              <input type="file" id="productFileInput" accept=".xlsx" hidden>
+              <div class="quotation-drop-content" id="productUploadEmpty"><span class="excel-file-icon database-icon"><svg><use href="#i-grid"/></svg></span><strong>点击选择或拖入产品资料表</strong><p>需包含 PART NO、SIZE、PHOTO，照片可嵌入单元格</p><button type="button" class="upload-select-button">选择资料表</button></div>
+              <div class="quotation-file-details" id="productFileDetails" hidden><span class="excel-file-icon database-icon"><svg><use href="#i-grid"/></svg></span><div><strong id="productFileName"></strong><p id="productFileMeta"></p></div><button type="button" class="file-remove" id="productRemove" aria-label="移除产品资料表"><svg><use href="#i-close"/></svg></button></div>
+              <button class="template-download" id="downloadProductTemplate"><svg><use href="#i-download"/></svg>下载产品资料模板</button>
+            </section>
+          </div>
+
+          <section class="quotation-table-panel panel">
+            <div class="quotation-table-header"><div><svg><use href="#i-file"/></svg><h2>报价单预览</h2><span class="quotation-status" id="quotationStatus">等待上传文件</span></div><span id="quotationSheetName"></span></div>
+            <div class="quotation-placeholder" id="quotationPlaceholder"><span><svg><use href="#i-swap"/></svg></span><strong>让报价单自动补全</strong><p>上传报价单和产品资料表后，在这里检查匹配结果。</p></div>
+            <div class="quotation-table-wrap" id="quotationTableWrap" hidden>
+              <table class="quotation-table"><thead><tr><th>PART NO</th><th>SIZE</th><th>PHOTO</th><th>MOQ</th><th>REQUIRED QTY</th><th>FOB PRICE (USD)</th><th>匹配状态</th></tr></thead><tbody id="quotationTableBody"></tbody></table>
+            </div>
+            <div class="quotation-table-footer" id="quotationTableFooter" hidden><span id="quotationRowCount"></span><span>仅显示前 100 行，导出包含全部数据</span></div>
+          </section>
+
+          <div class="quotation-action-bar">
+            <div class="match-summary"><span class="match-summary-icon"><svg><use href="#i-check"/></svg></span><div><strong id="matchSummaryTitle">准备开始查询</strong><p id="matchSummaryText">两个文件上传完成后，即可自动匹配。</p></div></div>
+            <div class="quotation-actions"><button class="process-quote-button" id="processQuoteButton" disabled><svg><use href="#i-swap"/></svg><span>查询并完善表格</span></button><button class="download-quote-button" id="downloadQuoteButton" disabled><svg><use href="#i-download"/></svg><span>下载完整报价单</span></button></div>
+          </div>
+          <p class="quotation-privacy"><svg><use href="#i-lock"/></svg>文件仅在你的浏览器中读取和处理，不会上传到服务器。未匹配型号将保留原内容。</p>
+        </section>
 
         <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
       </main>
@@ -173,5 +228,7 @@
   <div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span></span></div>
 
   <script src="script.js"></script>
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="quotation.js"></script>
 </body>
 </html>
