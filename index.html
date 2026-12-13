@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="免费、安全的在线图片水印与压缩工具，所有处理均在浏览器本地完成。">
+  <title>util box · 图片水印与压缩工具</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 20h14"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.8 7.5 9.5 4.4-1.7 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 0 1 4.65.8c0 1.7-2.35 2-2.35 3.7M12 17h.01"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.8 15a8 8 0 1 0 .3-6.4L4 10"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8 19h8"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3S6 10 6 14a6 6 0 0 0 12 0c0-4-6-11-6-11Z"/></symbol>
+      <symbol id="i-compress" viewBox="0 0 24 24"><path d="m8 3-5 5m5-1V3H3m13 0 5 5m-5-1V3h5M8 21l-5-5m5 1v4H3m13 4 5-5m-5 1v4h5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="util box首页">
+      <span class="brand-mark"><span></span><span></span></span>
+      <span class="brand-name">util box<span>IMAGE STUDIO</span></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-link active">图片处理</button>
+      <button class="nav-link" id="guideNav">使用指南</button>
+    </nav>
+    <div class="topbar-right">
+      <span class="privacy-badge"><svg><use href="#i-shield"/></svg>本地处理 · 隐私安全</span>
+      <button class="help-button" id="helpButton" aria-label="使用帮助"><svg><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="intro">
+      <div>
+        <div class="eyebrow"><span></span> SIMPLE & POWERFUL</div>
+        <h1>图片水印与压缩</h1>
+        <p>为图片添加专属印记，再轻巧地分享给世界。</p>
+      </div>
+      <div class="format-note"><span>JPG</span><span>PNG</span><span>WebP</span><small>支持格式</small></div>
+    </section>
+
+    <div class="workspace">
+      <section class="preview-panel panel">
+        <div class="panel-header">
+          <div class="panel-title"><svg><use href="#i-image"/></svg><h2>图片预览</h2><span class="status-badge" id="watermarkStatus"><i></i>水印已开启</span></div>
+          <div class="preview-tabs" role="group" aria-label="预览模式">
+            <button class="active" data-preview="watermarked">效果预览</button>
+            <button data-preview="original">查看原图</button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="dropZone">
+          <canvas id="previewCanvas" aria-label="图片效果预览"></canvas>
+          <div class="drop-overlay" id="dropOverlay">
+            <div class="drop-icon"><svg><use href="#i-upload"/></svg></div>
+            <strong>松开即可添加图片</strong>
+            <span>支持 JPG、PNG、WebP，最大 20MB</span>
+          </div>
+          <div class="processing" id="processing"><span class="spinner"></span>正在处理图片…</div>
+        </div>
+
+        <div class="image-details">
+          <div class="file-meta">
+            <div class="file-icon"><svg><use href="#i-file"/></svg></div>
+            <div><strong id="fileName">山间清晨.jpg</strong><span><b id="imageDimensions">1200 × 800 px</b><i>·</i><span id="originalSize">—</span></span></div>
+          </div>
+          <button class="replace-button" id="replaceButton"><svg><use href="#i-upload"/></svg>更换图片</button>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="preview-footer">
+          <span><svg><use href="#i-lock"/></svg>你的图片仅在当前浏览器中处理，不会上传</span>
+          <button id="sampleButton">恢复示例图片</button>
+        </div>
+      </section>
+
+      <aside class="settings-panel panel">
+        <div class="settings-header"><div><span class="settings-icon"><svg><use href="#i-drop"/></svg></span><h2>编辑设置</h2></div><button id="resetButton"><svg><use href="#i-reset"/></svg>重置</button></div>
+
+        <section class="setting-section watermark-section">
+          <div class="section-heading"><div><span class="step-number">1</span><h3>添加水印</h3></div><label class="switch"><input type="checkbox" id="watermarkEnabled" checked><span></span></label></div>
+          <div id="watermarkControls">
+            <label class="field-label" for="watermarkText">水印文字</label>
+            <div class="text-input-wrap"><svg><use href="#i-type"/></svg><input id="watermarkText" type="text" value="© util box" maxlength="60" placeholder="输入水印文字"></div>
+
+            <div class="dual-fields">
+              <div><div class="field-label range-label"><label for="fontSize">文字大小</label><output id="fontSizeValue">36 px</output></div><input class="range-input" id="fontSize" type="range" min="12" max="120" value="36"></div>
+              <div><div class="field-label range-label"><label for="opacity">不透明度</label><output id="opacityValue">65%</output></div><input class="range-input" id="opacity" type="range" min="10" max="100" value="65"></div>
+            </div>
+
+            <div class="position-color-row">
+              <div><label class="field-label">水印位置</label><div class="position-grid" id="positionGrid" role="group" aria-label="水印位置">
+                <button data-position="top-left" aria-label="左上"></button><button data-position="top-center" aria-label="顶部居中"></button><button data-position="top-right" aria-label="右上"></button>
+                <button data-position="middle-left" aria-label="左侧居中"></button><button data-position="center" aria-label="正中央"></button><button data-position="middle-right" aria-label="右侧居中"></button>
+                <button data-position="bottom-left" aria-label="左下"></button><button data-position="bottom-center" aria-label="底部居中"></button><button class="active" data-position="bottom-right" aria-label="右下"></button>
+              </div></div>
+              <div class="color-field"><label class="field-label">文字颜色</label><div class="color-options" id="colorOptions"><button class="color-swatch active" data-color="#ffffff" style="--swatch:#fff" aria-label="白色"><svg><use href="#i-check"/></svg></button><button class="color-swatch" data-color="#111111" style="--swatch:#111" aria-label="黑色"><svg><use href="#i-check"/></svg></button><button class="color-swatch" data-color="#18a875" style="--swatch:#18a875" aria-label="绿色"><svg><use href="#i-check"/></svg></button><label class="custom-color" aria-label="自定义颜色"><input type="color" id="customColor" value="#f4c95d"><span>+</span></label></div></div>
+            </div>
+
+            <div class="field-label">排列方式</div>
+            <div class="mode-switch" id="watermarkMode"><button class="active" data-mode="single">单个水印</button><button data-mode="tile">平铺水印</button></div>
+          </div>
+        </section>
+
+        <section class="setting-section compression-section">
+          <div class="section-heading"><div><span class="step-number">2</span><h3>压缩图片</h3></div><span class="subtle-tag">按需调整</span></div>
+          <div class="field-label range-label quality-title"><label for="quality">图片质量</label><output id="qualityValue">80%</output></div>
+          <input class="range-input" id="quality" type="range" min="10" max="100" value="80">
+          <div class="range-hints"><span>更小体积</span><span id="qualityHint">推荐 · 清晰度良好</span><span>更高质量</span></div>
+          <label class="field-label format-label" for="outputFormat">导出格式</label>
+          <div class="select-wrap"><select id="outputFormat"><option value="original">保持原格式</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select><svg><use href="#i-chevron"/></svg></div>
+        </section>
+
+        <div class="output-summary">
+          <div><span>预计压缩后</span><strong id="outputSize">计算中…</strong></div>
+          <span class="saving-badge" id="savingBadge">准备就绪</span>
+          <div class="size-bar"><span id="sizeBarFill"></span></div>
+          <div class="summary-foot"><span id="originalSummary">原始大小 —</span><span id="savedSummary">本地实时处理</span></div>
+        </div>
+
+        <button class="download-button" id="downloadButton"><svg><use href="#i-download"/></svg><span>下载处理后的图片</span><svg class="arrow-icon"><use href="#i-arrow"/></svg></button>
+        <p class="download-note">免费使用 · 无需注册 · 原图不受影响</p>
+      </aside>
+    </div>
+
+    <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
+  </main>
+
+  <dialog id="guideDialog">
+    <button class="dialog-close" id="closeGuide" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+    <span class="dialog-icon"><svg><use href="#i-image"/></svg></span>
+    <h2>三步，处理好你的图片</h2><p class="dialog-intro">无需上传服务器，打开页面就能开始。</p>
+    <ol class="guide-steps"><li><span>1</span><div><strong>添加图片</strong><p>点击「更换图片」，或将图片直接拖入左侧预览区域。</p></div></li><li><span>2</span><div><strong>调整效果</strong><p>设置水印内容、位置与透明度，再选择压缩质量和导出格式。</p></div></li><li><span>3</span><div><strong>下载保存</strong><p>确认预览效果后，点击下载按钮即可保存处理后的图片。</p></div></li></ol>
+    <button class="dialog-primary" id="startButton">开始使用</button>
+  </dialog>
+  <div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span></span></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
