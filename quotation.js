@@ -7,6 +7,7 @@ const quoteState = {
   processedWorkbook: null,
   processed: false,
   objectUrls: [],
+  quoteObjectUrls: [],
   photoCache: new Map()
 };
 
@@ -82,6 +83,7 @@ function findWorkbookTable(workbook) {
       const photo = findColumn(headers, ['PHOTO', 'PICTURE', 'IMAGE', 'IMG']);
       if (partNo && size && photo) {
         return {
+          workbook,
           worksheet,
           headerRow: rowNumber,
           columns: {
@@ -100,7 +102,14 @@ function findWorkbookTable(workbook) {
 }
 
 function readQuotationRows(table) {
-  const { worksheet, headerRow, columns } = table;
+  const { workbook, worksheet, headerRow, columns } = table;
+  const existingPhotos = new Map();
+  worksheet.getImages().forEach((image) => {
+    const anchor = image.range && image.range.tl;
+    if (!anchor || anchor.nativeCol + 1 !== columns.photo) return;
+    const photo = createEmbeddedPhoto(workbook, image.imageId, 'quote');
+    if (photo) existingPhotos.set(anchor.nativeRow + 1, photo);
+  });
   const rows = [];
   for (let rowNumber = headerRow + 1; rowNumber <= worksheet.rowCount; rowNumber++) {
     const row = worksheet.getRow(rowNumber);
@@ -113,6 +122,7 @@ function readQuotationRows(table) {
       moq: columns.moq ? cellText(row.getCell(columns.moq).value) : '',
       requiredQty: columns.requiredQty ? cellText(row.getCell(columns.requiredQty).value) : '',
       price: columns.price ? cellText(row.getCell(columns.price).value) : '',
+      existingPhoto: existingPhotos.get(rowNumber) || null,
       product: null,
       photoError: false
     });
@@ -121,14 +131,15 @@ function readQuotationRows(table) {
   return rows;
 }
 
-function createEmbeddedPhoto(workbook, imageId) {
+function createEmbeddedPhoto(workbook, imageId, owner = 'product') {
   const media = workbook.media[Number(imageId)] || workbook.media.find((item) => String(item.imageId) === String(imageId));
   if (!media || !media.buffer) return null;
   const extension = (media.extension || 'png').toLowerCase();
   const mime = extension === 'jpg' ? 'image/jpeg' : `image/${extension}`;
   const blob = new Blob([media.buffer], { type: mime });
   const url = URL.createObjectURL(blob);
-  quoteState.objectUrls.push(url);
+  const urls = owner === 'quote' ? quoteState.quoteObjectUrls : quoteState.objectUrls;
+  urls.push(url);
   return { kind: 'embedded', buffer: media.buffer, extension, url };
 }
 
@@ -230,6 +241,7 @@ async function loadQuoteFile(file) {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
     const table = findWorkbookTable(workbook);
+    releaseQuoteUrls();
     quoteState.quoteBuffer = buffer;
     quoteState.quoteFileName = file.name;
     quoteState.rows = readQuotationRows(table);
@@ -253,6 +265,11 @@ async function loadQuoteFile(file) {
 function releaseProductUrls() {
   quoteState.objectUrls.forEach((url) => URL.revokeObjectURL(url));
   quoteState.objectUrls = [];
+}
+
+function releaseQuoteUrls() {
+  quoteState.quoteObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+  quoteState.quoteObjectUrls = [];
 }
 
 async function loadProductFile(file) {
@@ -300,14 +317,15 @@ function renderQuotationPreview() {
   quoteState.rows.slice(0, 100).forEach((item) => {
     const row = document.createElement('tr');
     const product = quoteState.processed ? item.product : null;
+    const photo = product && product.photo ? product.photo : item.existingPhoto;
     appendTextCell(row, item.partNo);
     appendTextCell(row, product ? product.size : item.size);
 
     const photoCell = document.createElement('td');
-    if (product && product.photo && product.photo.url) {
+    if (photo && photo.url) {
       const image = document.createElement('img');
       image.className = 'product-thumbnail';
-      image.src = product.photo.url;
+      image.src = photo.url;
       image.alt = item.partNo;
       image.loading = 'lazy';
       image.onerror = () => {
@@ -329,7 +347,7 @@ function renderQuotationPreview() {
     else if (!product) {
       status.textContent = '未找到';
       status.classList.add('unmatched');
-    } else if (!product.photo || item.photoError) {
+    } else if ((!product.photo && !item.existingPhoto) || item.photoError) {
       status.textContent = item.photoError ? '照片失败' : '缺少照片';
       status.classList.add('no-photo');
     } else {
@@ -418,6 +436,7 @@ async function processQuotation() {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(quoteState.quoteBuffer);
     const table = findWorkbookTable(workbook);
+    releaseQuoteUrls();
     const rows = readQuotationRows(table);
     const { worksheet, columns } = table;
 
@@ -426,7 +445,7 @@ async function processQuotation() {
       item.product = product;
       if (!product) continue;
       if (product.size) worksheet.getRow(item.rowNumber).getCell(columns.size).value = product.size;
-      if (!product.photo) continue;
+      if (!product.photo || item.existingPhoto) continue;
       try {
         const photo = await resolveProductPhoto(product.photo);
         const imageId = workbook.addImage({ buffer: photo.buffer, extension: photo.extension });
@@ -463,7 +482,7 @@ async function processQuotation() {
 
 function updateQuoteMatchSummary() {
   const matched = quoteState.rows.filter((row) => row.product).length;
-  const photos = quoteState.rows.filter((row) => row.product && row.product.photo && !row.photoError).length;
+  const photos = quoteState.rows.filter((row) => row.product && (row.existingPhoto || (row.product.photo && !row.photoError))).length;
   const unmatched = quoteState.rows.length - matched;
   $('#matchSummaryTitle').textContent = `已匹配 ${matched} / ${quoteState.rows.length} 个型号`;
   $('#matchSummaryText').textContent = `已准备 ${photos} 张照片${unmatched ? `，${unmatched} 个未匹配型号保留原内容` : '，可以下载完整报价单'}。`;
@@ -557,6 +576,7 @@ $('#quoteRemove').addEventListener('click', (event) => {
   event.stopPropagation();
   quoteState.quoteBuffer = null;
   quoteState.quoteFileName = '';
+  releaseQuoteUrls();
   $('#quoteUploadEmpty').hidden = false;
   $('#quoteFileDetails').hidden = true;
   $('#quoteFileState').textContent = '待上传';
