@@ -379,6 +379,16 @@ function findTemplateHeader(worksheet) {
   throw new Error('内置报价单模板结构读取失败。');
 }
 
+function getTextDisplayWidth(value) {
+  const lines = String(value || '').split('\n');
+  return Math.max(...lines.map((line) => [...line].reduce((width, char) => width + (char.charCodeAt(0) > 255 ? 2 : 1), 0)), 0);
+}
+
+function fitColumnWidth(worksheet, column, values, min = 8, max = 40, padding = 3) {
+  const contentWidth = Math.max(...values.map(getTextDisplayWidth), 0) + padding;
+  worksheet.getColumn(column).width = Math.min(Math.max(contentWidth, min), max);
+}
+
 async function buildQuotationWorkbook() {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(quoteState.templateBuffer);
@@ -389,7 +399,7 @@ async function buildQuotationWorkbook() {
   const typeHeader = worksheet.getRow(columns.headerRow).getCell(typeColumn);
   typeHeader.value = 'FILTER TYPE';
   typeHeader.style = { ...worksheet.getRow(columns.headerRow).getCell(columns.price).style };
-  worksheet.getColumn(typeColumn).width = 18;
+  worksheet.getRow(columns.headerRow).height = 40;
 
   worksheet._media = worksheet._media.filter((image) => image.range.tl.nativeRow < columns.headerRow);
   const lastRow = Math.max(worksheet.rowCount, startRow + quoteState.oeEntries.length - 1);
@@ -403,7 +413,7 @@ async function buildQuotationWorkbook() {
     const rowNumber = startRow + index;
     const row = worksheet.getRow(rowNumber);
     const templateRow = worksheet.getRow(startRow);
-    row.height = Math.max(templateRow.height || 15, 70);
+    row.height = 40;
     for (let col = 1; col <= typeColumn; col++) {
       if (!row.getCell(col).style || !Object.keys(row.getCell(col).style).length) {
         row.getCell(col).style = { ...templateRow.getCell(Math.min(col, columns.price)).style };
@@ -411,6 +421,7 @@ async function buildQuotationWorkbook() {
     }
     row.getCell(1).value = index + 1;
     row.getCell(columns.partNo).value = item.oe;
+    row.getCell(columns.partNo).alignment = { ...row.getCell(columns.partNo).alignment, wrapText: false, vertical: 'middle' };
     row.getCell(columns.size).value = result && result.found ? result.size : null;
     row.getCell(columns.size).alignment = { ...row.getCell(columns.size).alignment, wrapText: true, vertical: 'middle' };
     row.getCell(columns.photo).value = null;
@@ -424,10 +435,9 @@ async function buildQuotationWorkbook() {
       try {
         const photo = await preparePhoto(result.photo.dataUrl);
         const imageId = workbook.addImage({ buffer: photo.buffer, extension: photo.extension });
-        worksheet.getColumn(columns.photo).width = Math.max(worksheet.getColumn(columns.photo).width || 0, 16);
         worksheet.addImage(imageId, {
-          tl: { col: columns.photo - 1 + 0.12, row: rowNumber - 1 + 0.08 },
-          ext: { width: 82, height: 58 },
+          tl: { col: columns.photo - 1 + 0.12, row: rowNumber - 1 + 0.1 },
+          ext: { width: 62, height: 42 },
           editAs: 'oneCell'
         });
       } catch (error) {
@@ -435,6 +445,16 @@ async function buildQuotationWorkbook() {
       }
     }
   }
+
+  const headerRow = worksheet.getRow(columns.headerRow);
+  fitColumnWidth(worksheet, 1, ['NO', ...quoteState.oeEntries.map((_, index) => index + 1)], 6, 9);
+  fitColumnWidth(worksheet, columns.partNo, [headerRow.getCell(columns.partNo).text, ...quoteState.oeEntries.map((item) => item.oe)], 14, 36);
+  fitColumnWidth(worksheet, columns.size, [headerRow.getCell(columns.size).text, ...quoteState.oeEntries.map((item) => item.result && item.result.found ? item.result.size : '')], 14, 46);
+  worksheet.getColumn(columns.photo).width = 13;
+  if (columns.moq) fitColumnWidth(worksheet, columns.moq, [headerRow.getCell(columns.moq).text, ...quoteState.oeEntries.map((item) => item.moq)], 10, 16);
+  if (columns.requiredQty) fitColumnWidth(worksheet, columns.requiredQty, [headerRow.getCell(columns.requiredQty).text, ...quoteState.oeEntries.map((item) => item.requiredQty)], 15, 20);
+  if (columns.price) fitColumnWidth(worksheet, columns.price, [headerRow.getCell(columns.price).text, ...quoteState.oeEntries.map((item) => item.price)], 15, 20);
+  fitColumnWidth(worksheet, typeColumn, ['FILTER TYPE', ...quoteState.oeEntries.map((item) => item.result && item.result.found ? item.result.filterType : '')], 16, 26);
   return workbook;
 }
 
