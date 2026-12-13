@@ -16,6 +16,7 @@ document.body.appendChild(quoteProcessingOverlay);
 
 function showQuotationPage() {
   $('#imageToolPage').hidden = true;
+  $('#pdfPricePage').hidden = true;
   $('#quotationToolPage').hidden = false;
   $$('.side-nav-item').forEach((item) => {
     item.classList.toggle('active', item === $('#quotationNav'));
@@ -31,6 +32,7 @@ $('#quotationNav').addEventListener('click', showQuotationPage);
 $$('[data-sidebar-target]').forEach((button) => {
   button.addEventListener('click', () => {
     $('#quotationToolPage').hidden = true;
+    $('#pdfPricePage').hidden = true;
     $('#imageToolPage').hidden = false;
     $('#breadcrumbTitle').textContent = '水印与压缩';
   });

@@ -7,6 +7,7 @@
   <title>util box · 图片水印与压缩工具</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="quotation.css">
+  <link rel="stylesheet" href="pdf-quote.css">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
@@ -47,7 +48,8 @@
         <button class="side-nav-item" data-sidebar-target="watermark"><svg><use href="#i-drop"/></svg><span>图片水印</span></button>
         <button class="side-nav-item" data-sidebar-target="compression"><svg><use href="#i-compress"/></svg><span>图片压缩</span></button>
         <button class="side-nav-item" data-sidebar-target="convert"><svg><use href="#i-swap"/></svg><span>格式转换</span></button>
-        <button class="side-nav-item" id="quotationNav"><svg><use href="#i-file"/></svg><span>报价型号尺寸查询</span><span class="nav-new">NEW</span></button>
+        <button class="side-nav-item" id="quotationNav"><svg><use href="#i-file"/></svg><span>报价型号尺寸查询</span></button>
+        <button class="side-nav-item" id="pdfPriceNav"><svg><use href="#i-file"/></svg><span>PDF价格核验</span><span class="nav-new">NEW</span></button>
         <div class="nav-section-label support-label">支持与帮助</div>
         <button class="side-nav-item" id="guideNav"><svg><use href="#i-help"/></svg><span>使用指南</span><svg class="nav-arrow"><use href="#i-arrow"/></svg></button>
       </nav>
@@ -211,10 +213,59 @@
           <p class="quotation-privacy"><svg><use href="#i-lock"/></svg>OE 表格在浏览器中读取，仅 OE 号会发送到查询服务。未匹配型号的信息保持空白。</p>
         </section>
 
+        <section class="tool-page pdf-price-page" id="pdfPricePage" hidden>
+          <div class="intro">
+            <div>
+              <div class="eyebrow"><span></span> PDF PRICE REVIEW</div>
+              <h1>PDF 价格核验</h1>
+              <p>解析采购订单表格，按汇率增加人民币单价并重新导出。</p>
+            </div>
+            <div class="format-note"><span>PDF</span><span>XLSX</span><span>CNY</span><small>汇率换算</small></div>
+          </div>
+
+          <div class="pdf-upload-layout">
+            <section class="pdf-upload-card" id="pdfDropZone">
+              <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" hidden>
+              <div class="pdf-upload-content" id="pdfUploadEmpty"><span class="pdf-file-mark">PDF</span><div><h2>上传采购订单 PDF</h2><p>自动识别产品、数量、美元单价和金额，最大 20MB</p><button class="upload-select-button" id="selectPdfButton">选择 PDF 文件</button></div></div>
+              <div class="pdf-file-details" id="pdfFileDetails" hidden><span class="pdf-file-mark">PDF</span><div><strong id="pdfFileName"></strong><p id="pdfFileMeta"></p></div><button class="file-remove" id="pdfRemove" aria-label="移除 PDF"><svg><use href="#i-close"/></svg></button></div>
+            </section>
+            <section class="pdf-summary-card"><span>文件总金额（USD）</span><strong id="pdfTotalAmount">—</strong><p id="pdfProductCount">等待上传文件</p></section>
+          </div>
+
+          <section class="pdf-columns-card">
+            <div class="pdf-section-heading"><h2>识别到的表格列</h2><span id="pdfParseStatus">等待解析</span></div>
+            <div class="pdf-column-list" id="pdfColumnList"><span class="pdf-column-placeholder">上传 PDF 后展示表格字段</span></div>
+          </section>
+
+          <section class="pdf-table-panel panel">
+            <div class="quotation-table-header"><div><svg><use href="#i-file"/></svg><h2>订单表格预览</h2><span class="quotation-status" id="pdfTableStatus">等待文件</span></div><span>原币别：USD</span></div>
+            <div class="quotation-placeholder" id="pdfTablePlaceholder"><span><svg><use href="#i-file"/></svg></span><strong>在这里查看解析结果</strong><p>确认产品和价格后，点击价格核验并输入汇率。</p></div>
+            <div class="pdf-table-wrap" id="pdfTableWrap" hidden><table class="pdf-data-table"><thead><tr><th>ITEM</th><th>OUR REF.</th><th>HS CODE</th><th>PICTURE</th><th>DESCRIPTION</th><th>O.E. REF.</th><th>QTY</th><th>UNIT PRICE<br>(USD)</th><th>AMOUNT<br>(USD)</th></tr></thead><tbody id="pdfTableBody"></tbody></table></div>
+          </section>
+
+          <div class="pdf-action-bar">
+            <div><strong id="pdfActionTitle">等待价格核验</strong><p id="pdfActionText">人民币单价 = 美元单价 × 汇率</p></div>
+            <button id="openExchangeButton" disabled><svg><use href="#i-compress"/></svg><span>价格核验</span><svg><use href="#i-arrow"/></svg></button>
+          </div>
+        </section>
+
         <footer class="page-footer"><span>util box IMAGE STUDIO</span><p>简单工具，认真对待每一张图片。</p><button id="footerGuide">快速上手 <svg><use href="#i-arrow"/></svg></button></footer>
       </main>
     </div>
   </div>
+
+  <dialog id="exchangeDialog" class="exchange-dialog">
+    <button class="dialog-close" id="closeExchange" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+    <span class="dialog-icon"><svg><use href="#i-compress"/></svg></span>
+    <h2>设置人民币换算汇率</h2>
+    <p class="dialog-intro">将按“美元单价 × 汇率”计算每条产品的人民币单价。</p>
+    <form id="exchangeForm">
+      <label class="exchange-label" for="exchangeRate">1 美元兑换人民币（CNY）</label>
+      <div class="exchange-input-wrap"><span>¥</span><input id="exchangeRate" type="number" min="0.0001" step="0.0001" value="7.2000" required><small>USD → CNY</small></div>
+      <div class="exchange-preview"><span>计算示例</span><strong id="exchangeExample">$19.20 × 7.2000 = ¥138.24</strong></div>
+      <button class="exchange-submit" type="submit"><svg><use href="#i-download"/></svg>计算并导出 Excel</button>
+    </form>
+  </dialog>
 
   <dialog id="guideDialog">
     <button class="dialog-close" id="closeGuide" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
@@ -228,5 +279,6 @@
   <script src="script.js"></script>
   <script src="vendor/exceljs.min.js"></script>
   <script src="quotation.js"></script>
+  <script type="module" src="pdf-quote.js"></script>
 </body>
 </html>
