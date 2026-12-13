@@ -400,9 +400,31 @@ async function buildQuotationWorkbook() {
   typeHeader.value = 'FILTER TYPE';
   typeHeader.style = { ...worksheet.getRow(columns.headerRow).getCell(columns.price).style };
   worksheet.getRow(columns.headerRow).height = 40;
+  const tableBorder = {
+    top: { style: 'thin', color: { argb: 'FF666666' } },
+    left: { style: 'thin', color: { argb: 'FF666666' } },
+    bottom: { style: 'thin', color: { argb: 'FF666666' } },
+    right: { style: 'thin', color: { argb: 'FF666666' } }
+  };
+  for (let col = 1; col <= typeColumn; col++) worksheet.getRow(columns.headerRow).getCell(col).border = tableBorder;
+
+  let remarkRow = startRow;
+  while (remarkRow <= worksheet.rowCount && !worksheet.getRow(remarkRow).getCell(1).text.trim().toLowerCase().startsWith('remark')) remarkRow++;
+  const footerStart = Math.min(remarkRow - 1, worksheet.rowCount);
+  const footerRows = [];
+  for (let rowNumber = footerStart; rowNumber <= worksheet.rowCount; rowNumber++) {
+    const row = worksheet.getRow(rowNumber);
+    footerRows.push({
+      height: row.height,
+      cells: Array.from({ length: typeColumn }, (_, index) => ({
+        value: row.getCell(index + 1).value,
+        style: JSON.parse(JSON.stringify(row.getCell(index + 1).style))
+      }))
+    });
+  }
 
   worksheet._media = worksheet._media.filter((image) => image.range.tl.nativeRow < columns.headerRow);
-  const lastRow = Math.max(worksheet.rowCount, startRow + quoteState.oeEntries.length - 1);
+  const lastRow = Math.max(worksheet.rowCount, startRow + quoteState.oeEntries.length + footerRows.length - 1);
   for (let rowNumber = startRow; rowNumber <= lastRow; rowNumber++) {
     for (let col = 1; col <= typeColumn; col++) worksheet.getRow(rowNumber).getCell(col).value = null;
   }
@@ -418,6 +440,7 @@ async function buildQuotationWorkbook() {
       if (!row.getCell(col).style || !Object.keys(row.getCell(col).style).length) {
         row.getCell(col).style = { ...templateRow.getCell(Math.min(col, columns.price)).style };
       }
+      row.getCell(col).border = tableBorder;
     }
     row.getCell(1).value = index + 1;
     row.getCell(columns.partNo).value = item.oe;
@@ -445,6 +468,15 @@ async function buildQuotationWorkbook() {
       }
     }
   }
+
+  footerRows.forEach((footerRow, offset) => {
+    const row = worksheet.getRow(startRow + quoteState.oeEntries.length + offset);
+    row.height = footerRow.height;
+    footerRow.cells.forEach((cell, index) => {
+      row.getCell(index + 1).value = cell.value;
+      row.getCell(index + 1).style = cell.style;
+    });
+  });
 
   const headerRow = worksheet.getRow(columns.headerRow);
   fitColumnWidth(worksheet, 1, ['NO', ...quoteState.oeEntries.map((_, index) => index + 1)], 6, 9);

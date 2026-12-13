@@ -75,11 +75,23 @@ function readAttributeRows($) {
   return attributes;
 }
 
-function formatSize(attributes, order) {
-  return order
-    .filter(([key]) => attributes[key])
-    .map(([key, label]) => `${label}: ${attributes[key]}`)
-    .join('\n');
+function dimensionValue(value = '') {
+  return clean(value)
+    .replace(/mm/gi, '')
+    .replace(/[；;]/g, '/')
+    .replace(/\s+/g, '')
+    .replace(/[×X]/g, '*');
+}
+
+function formatFilterSize(attributes) {
+  const inner = attributes['inner diameter'] || attributes.width;
+  const outer = attributes['outer diameter'] || attributes.length || attributes.diameter;
+  const height = attributes.height || attributes['overall height'];
+  return [inner, outer, height]
+    .filter(Boolean)
+    .map(dimensionValue)
+    .filter(Boolean)
+    .join('*');
 }
 
 async function queryQinzhu(oe) {
@@ -98,15 +110,7 @@ async function queryQinzhu(oe) {
   const title = clean($('h1.product-title').first().text() || $('meta[property="og:title"]').attr('content'));
   if (!title || !normalizeOe($.root().text()).includes(normalizeOe(oe))) throw new Error('未找到对应 OE 号');
   const attributes = readAttributeRows($);
-  const size = formatSize(attributes, [
-    ['outer diameter', 'Outer Diameter'],
-    ['inner diameter', 'Inner Diameter'],
-    ['height', 'Height'],
-    ['length', 'Length'],
-    ['width', 'Width'],
-    ['outer diameter 1', 'Outer Diameter 1'],
-    ['outer diameter 2', 'Outer Diameter 2']
-  ]);
+  const size = formatFilterSize(attributes);
   const breadcrumbType = clean($('.woocommerce-breadcrumb a').last().text());
   const filterType = inferFilterType(breadcrumbType) || inferFilterType(title);
   const imageUrl = $('.wp-post-image').first().attr('src') || $('meta[property="og:image"]').attr('content') || $('.wp-post-image').first().attr('data-src');
@@ -145,15 +149,7 @@ async function querySpareto(oe) {
       const detail = await fetchHtml(new URL(href, 'https://spareto.com').href);
       const detailPage = cheerio.load(detail.html);
       const attributes = readAttributeRows(detailPage);
-      size = formatSize(attributes, [
-        ['length', 'Length'],
-        ['width', 'Width'],
-        ['height', 'Height'],
-        ['outer diameter', 'Outer Diameter'],
-        ['inner diameter', 'Inner Diameter'],
-        ['diameter', 'Diameter'],
-        ['thread size', 'Thread Size']
-      ]);
+      size = formatFilterSize(attributes);
       filterType = filterType || inferFilterType(clean(detailPage('h1').first().text()));
       imageUrl = detailPage('meta[property="og:image"]').attr('content') || imageUrl;
       sourceUrl = detail.url;
