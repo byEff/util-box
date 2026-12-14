@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="免费、安全的在线图片水印与压缩工具，所有处理均在浏览器本地完成。">
   <title>util box · 图片水印与压缩工具</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="quotation.css">
-  <link rel="stylesheet" href="pdf-quote.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/quotation.css">
+  <link rel="stylesheet" href="css/pdf-quote.css">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg">
@@ -193,7 +193,7 @@
             <section class="quotation-upload-card online-source-card">
               <div class="upload-card-heading"><span class="upload-step">02</span><div><h2>在线查询服务</h2><p>按顺序查询，找到即停止</p></div><span class="file-state" id="apiConnectionState">未连接</span></div>
               <div class="source-order-list"><div><span>1</span><strong>秦铸官网</strong><small>qinzhuautoparts.com</small></div><i>→</i><div><span>2</span><strong>Spareto</strong><small>spareto.com</small></div></div>
-              <div class="api-config-row"><input type="url" id="apiBaseInput" value="http://localhost:3000" aria-label="查询服务地址" placeholder="http://localhost:3000"><button id="testApiButton">测试连接</button></div>
+              <div class="api-config-row"><input type="url" id="apiBaseInput" aria-label="查询服务地址" placeholder="http://localhost:3000"><button id="testApiButton">测试连接</button></div>
             </section>
           </div>
 
@@ -276,9 +276,9 @@
   </dialog>
   <div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span></span></div>
 
-  <script src="script.js"></script>
+  <script src="js/script.js"></script>
   <script src="vendor/exceljs.min.js"></script>
-  <script src="quotation.js"></script>
-  <script type="module" src="pdf-quote.js"></script>
+  <script src="js/quotation.js"></script>
+  <script type="module" src="js/pdf-quote.js"></script>
 </body>
 </html>

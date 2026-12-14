@@ -586,7 +586,13 @@ $('#quoteRemove').addEventListener('click', (event) => {
 });
 
 const savedApiBase = localStorage.getItem('utilboxApiBase');
-if (savedApiBase) $('#apiBaseInput').value = savedApiBase;
+if (savedApiBase) {
+  $('#apiBaseInput').value = savedApiBase;
+} else {
+  $('#apiBaseInput').value = window.location.protocol === 'file:'
+    ? 'http://localhost:3000'
+    : window.location.origin;
+}
 
 fetch('assets/quotation-template.xlsx')
   .then((response) => {
